@@ -1,0 +1,27 @@
+from nonebot import on_message
+from nonebot.adapters.onebot.v11 import Event, Message
+from nonebot.rule import to_me
+
+# =========================================================
+# ▼▼▼ 表情测试指令 (Emoji Test Command) ▼▼▼
+# =========================================================
+
+# 定义一个消息处理器，priority设置为10（比help稍低）
+# block=True 表示匹配后阻断后续处理器
+emoji_matcher = on_message(priority=10, block=True)
+
+@emoji_matcher.handle()
+async def handle_emoji(event: Event):
+    """
+    当用户发送的消息恰好是"表情"两个字时，回复🆗
+    使用严格的文本匹配，确保只有单独发送"表情"才触发
+    """
+    # 获取用户发送的消息文本
+    message_text = event.get_plaintext().strip()
+    
+    # 严格匹配：只有消息内容完全等于"表情"时才触发
+    if message_text == "表情":
+        await emoji_matcher.finish("🆗")
+    else:
+        # 如果不匹配，跳过此处理器，让其他处理器继续处理
+        await emoji_matcher.skip()
